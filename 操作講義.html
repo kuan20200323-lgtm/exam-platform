@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>單機練習版 操作講義</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@600;700;900&display=swap">
+<style>
+/* 版面：單欄學生操作講義，章節卡片＋編號步驟＋提醒方塊；淺色為主、深色相容、含列印樣式 */
+:root{
+  --bg:#f4f1ea; --surface:#ffffff; --ink:#23201b; --ink-soft:#5f594e; --line:#e2dccf;
+  --accent:#0f6e6a; --accent-soft:#e0efee; --warn:#a3400f; --warn-soft:#fbeae0;
+  --note-soft:#eef4fb; --note-line:#c9ddf2;
+  --serif:"Noto Serif TC", Georgia, "Times New Roman", serif;
+  --sans:"Noto Sans TC", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#1a1815; --surface:#242019; --ink:#efe9dd; --ink-soft:#b7ae9d; --line:#38332b;
+  --accent:#5bc5bf; --accent-soft:#123734; --warn:#f0a077; --warn-soft:#3a2114;
+  --note-soft:#16222f; --note-line:#284158; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#1a1815; --surface:#242019; --ink:#efe9dd; --ink-soft:#b7ae9d; --line:#38332b;
+  --accent:#5bc5bf; --accent-soft:#123734; --warn:#f0a077; --warn-soft:#3a2114;
+  --note-soft:#16222f; --note-line:#284158; color-scheme:dark;
+}
+*{box-sizing:border-box} html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.75;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding-block:0 64px;padding-left:20px;padding-right:20px}
+.masthead{padding:48px 0 28px;border-bottom:3px solid var(--ink)}
+.eyebrow{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:700;margin:0 0 10px}
+h1{font-family:var(--serif);font-weight:900;font-size:2.5rem;line-height:1.15;margin:0;text-wrap:balance;letter-spacing:.01em}
+.subtitle{color:var(--ink-soft);margin:12px 0 0;font-size:1.05rem;max-width:60ch}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-size:.85rem;color:var(--ink-soft)}
+.meta b{color:var(--ink);font-weight:700}
+.toc{margin:26px 0 0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 22px}
+.toc h2{font-family:var(--sans);font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;border:0;padding:0}
+.toc ol{margin:0;padding-left:1.3em;columns:2;column-gap:32px}
+.toc li{margin:3px 0}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid transparent}
+.toc a:hover{border-bottom-color:var(--accent);color:var(--accent)}
+section{margin-top:44px}
+.band{display:flex;align-items:center;gap:12px;margin:0 0 18px}
+.band .tag{font-size:.72rem;font-weight:700;letter-spacing:.1em;padding:4px 10px;border-radius:999px;white-space:nowrap;background:var(--accent-soft);color:var(--accent)}
+h2{font-family:var(--serif);font-weight:700;font-size:1.6rem;margin:0;padding-top:6px;text-wrap:balance}
+h3{font-family:var(--sans);font-weight:700;font-size:1.15rem;margin:30px 0 6px;color:var(--ink);display:flex;align-items:center;gap:8px}
+h3 .n{display:inline-flex;align-items:center;justify-content:center;min-width:1.7em;height:1.7em;padding:0 .35em;border-radius:8px;background:var(--ink);color:var(--bg);font-size:.85rem;font-weight:900}
+p{margin:.5em 0} a{color:var(--accent)} strong{font-weight:700}
+.lead{font-size:1.05rem;color:var(--ink-soft)}
+ul,ol.steps{margin:.4em 0 .6em} ul{padding-left:1.25em} ul li{margin:5px 0}
+code,.kbd{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:.9em;background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:5px;word-break:break-all}
+:root[data-theme="dark"] code{color:var(--ink)}
+.chip{display:inline-block;font-weight:700;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 8px;font-size:.9em}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:14px 0}
+ol.steps>li{counter-increment:s;position:relative;padding:12px 14px 12px 52px;border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0;min-width:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:12px;top:12px;width:28px;height:28px;border-radius:8px;background:var(--accent);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+ol.steps>li b{color:var(--ink)}
+.callout{border-radius:10px;padding:12px 16px;margin:14px 0;border:1px solid;font-size:.95rem}
+.callout .h{font-weight:700;margin:0 0 3px;display:flex;align-items:center;gap:7px}
+.callout p{margin:.2em 0}
+.warn{background:var(--warn-soft);border-color:var(--warn)} .warn .h{color:var(--warn)}
+.note{background:var(--note-soft);border-color:var(--note-line)} .note .h{color:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:16px 0}
+.feat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.feat h4{margin:0 0 4px;font-size:1.02rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.feat p{margin:0;color:var(--ink-soft);font-size:.92rem} .feat .ic{font-size:1.15rem}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:.94rem}
+thead th{background:var(--accent-soft);color:var(--accent);text-align:left;padding:9px 12px;font-weight:700;border:1px solid var(--line)}
+tbody td{padding:9px 12px;border:1px solid var(--line);vertical-align:top}
+tbody td:first-child{white-space:nowrap;font-weight:700}
+.tblwrap{overflow-x:auto}
+.faq{border:1px solid var(--line);border-radius:10px;background:var(--surface);margin:8px 0;overflow:hidden}
+.faq summary{cursor:pointer;padding:12px 16px;font-weight:700;list-style:none}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::before{content:"▸ ";color:var(--accent)}
+.faq[open] summary::before{content:"▾ "}
+.faq .a{padding:0 16px 14px;color:var(--ink-soft)}
+footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.85rem}
+.printbar{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:10px 0;background:linear-gradient(var(--bg),var(--bg) 70%,transparent)}
+.printbtn{font-family:var(--sans);font-weight:700;font-size:.9rem;border:1px solid var(--accent);color:var(--accent);background:var(--surface);border-radius:8px;padding:7px 14px;cursor:pointer}
+.printbtn:hover{background:var(--accent);color:#fff}
+@media (max-width:560px){ h1{font-size:2rem} .toc ol{columns:1} }
+@media print{
+  :root{--bg:#fff;--surface:#fff;--ink:#000;--ink-soft:#333;--line:#bbb;--accent:#0a5652}
+  body{font-size:11.5pt} .printbar{display:none} .wrap{max-width:none;padding:0}
+  section{break-inside:auto;margin-top:22px} h2,h3{break-after:avoid}
+  ol.steps>li,.feat,.callout,table,.faq{break-inside:avoid}
+  a{color:#000;text-decoration:none} .toc{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="printbar"><button class="printbtn" onclick="window.print()">🖨 列印 / 存成 PDF</button></div>
+
+  <header class="masthead">
+    <p class="eyebrow">程式設計評測系統 · 學生版</p>
+    <h1>單機練習版 操作講義</h1>
+    <p class="subtitle">積木（Blockly）、Scratch、Python、C++ 四種練習介面。介紹怎麼作答、怎麼用操作指引、提示與參考解答，以及最重要的——如何登入班級，讓老師收到你的成績。</p>
+    <div class="meta">
+      <span><b>適用</b>：學生</span>
+      <span><b>版本</b>：練習版（登入班級使用）</span>
+      <span><b>交成績</b>：登入班級後自動回傳</span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <h2>目錄</h2>
+    <ol>
+      <li><a href="#intro">系統是什麼</a></li>
+      <li><a href="#open">開始練習：載入題組</a></li>
+      <li><a href="#ui">四種介面與作答分頁</a></li>
+      <li><a href="#cpp">⚙️ C++ 答題介面與程式模擬器</a></li>
+      <li><a href="#guide">操作指引、提示與參考解答</a></li>
+      <li><a href="#map">學習進度（我的面板）</a></li>
+      <li><a href="#tools">答題頁小工具：釘選題目、小白板、錄影</a></li>
+      <li><a href="#report">★ 如何登入班級（交成績）</a></li>
+      <li><a href="#exam">📝 班級測驗與作業</a></li>
+      <li><a href="#games">🏆 演算法遊戲</a></li>
+      <li><a href="#games-tank">🛡️ 坦克闖關</a></li>
+      <li><a href="#games-tank-arena">⚔ 坦克隊伍對戰</a></li>
+      <li><a href="#ask">🙋 有問題怎麼問老師</a></li>
+      <li><a href="#faq">常見問題排解</a></li>
+    </ol>
+  </nav>
+
+  <section id="intro">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>系統是什麼</h2>
+    <p class="lead">這是一套純瀏覽器的程式設計練習網站，用同一套題庫提供四種介面。你把題目解出來、按「評分」看對不對；登入班級的話，成績和作答會自動傳給老師。</p>
+    <div class="grid">
+      <div class="feat"><h4><span class="ic">🧩</span>積木 Blockly</h4><p>拖拉積木寫程式，適合入門。頁首可切中／英文。</p></div>
+      <div class="feat"><h4><span class="ic">🐱</span>Scratch</h4><p>Scratch 風格積木，分類為「專用／外觀／控制／運算／變數／清單／函式」。</p></div>
+      <div class="feat"><h4><span class="ic">🐍</span>Python</h4><p>直接寫 Python 程式碼，進階練習用。</p></div>
+      <div class="feat"><h4><span class="ic">⚙️</span>C++</h4><p>用 C++ 寫程式，銜接 APCS 與程式競賽。在瀏覽器裡直接編譯執行，不用安裝軟體。</p></div>
+    </div>
+    <div class="callout note"><p class="h">🌐 四個介面用同一套題目</p><p>同一個題組可以用任一種介面作答，各介面各自保留你拼好的積木或程式。<b>積木（Blockly／Scratch）、Python、C++ 是三條學習路線</b>，獎牌、積分和排行榜各自計算；同一題用第二種語言再完成，遊戲幣只給一半。</p></div>
+    <div class="callout note"><p class="h">🏠 從首頁進入：登入班級 → 我的學習面板</p><p>打開首頁先<b>登入班級</b>——輸入老師給的班級代碼（或掃老師的班級 QR code，代碼會自動填好）、座號和自己設定的 4 位數密碼。登入後會直接進入<b>我的學習面板</b>：在「📚 開始練習」選擇 Blockly、Scratch、Python 或 C++；老師發佈的測驗與作業顯示在最上方；「⏩ 繼續上次」可以回到上次練習的介面和題組。成績會自動傳給老師，遊戲幣和進度也會存在雲端。在答題介面裡按「🏠 我的面板」可以隨時回到面板切換介面。</p><p>📱 <b>用平板或手機</b>：掃描老師投影的班級 QR code，班級代碼會自動填好，只要輸入座號和密碼。自己的平板或手機請<b>取消勾選</b>「這是學校共用電腦」，之後會保持登入，也會記住班級和座號；學校電腦則保持勾選。</p></div>
+  </section>
+
+  <section id="open">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>開始練習：載入題組</h2>
+    <p>進入任一介面後，先載入要練習的題組。三種載入方式：</p>
+    <ol class="steps">
+      <li><b>題庫目錄（最常用）</b>：在「題庫目錄」下拉選單挑一個題組，系統自動載入、開始計時。這種方式才有「操作指引」和「參考解答」（Blockly／Scratch）。C++ 介面在右側「預設題庫」下拉選單挑題組。</li>
+      <li><b>老師派的測驗或作業</b>：登入班級後，在首頁或遊戲大廳「🏫 我的班級」直接按「開始」，不用輸入網址。
+      <li><b>本機檔案</b>：選一個 <code>.txt</code> 題庫檔載入（此方式沒有參考解答）。</li>
+    </ol>
+    <div class="callout note"><p class="h">切換題組會清空工作區</p><p>換題組或換題目時，工作區的積木與變數會自動清空，讓你從乾淨狀態重做，不會殘留上一題的東西。</p></div>
+  </section>
+
+  <section id="ui">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>四種介面與作答分頁</h2>
+    <p>載入題組後，答題區上方有幾個分頁，依介面略有不同：</p>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>分頁</th><th>做什麼</th></tr></thead>
+      <tbody>
+        <tr><td>題目</td><td>看這一題的說明與要求。</td></tr>
+        <tr><td>自行測試</td><td>用自己想的輸入試跑程式，看輸出對不對。可按「＋ 新增一組」加多組測資，各自「▶ 執行這組」或「全部執行」一次跑完。</td></tr>
+        <tr><td>評分</td><td>用隱藏測資自動評分，顯示得分與各題明細。評到滿分時，學習進度會自動記錄。</td></tr>
+        <tr><td>🧭 指引</td><td><b>只在「示範題」出現</b>的操作指引，一步步教你拖哪個積木、接在哪裡（見下一節）。</td></tr>
+        <tr><td>參考解答</td><td>逐步顯示老師準備的解答（<b>Blockly／Scratch</b>，用題庫目錄載入時才有）。什麼時候能看由老師依班級設定，預設是<b>這題通過後才開放</b>（見「操作指引、提示與參考解答」）。</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout note"><p class="h">Python 與 C++ 介面</p><p>右側題組區是「說明／自行測試／評分」三個分頁，<b>沒有參考解答分頁</b>。評分沒通過時，評分結果下方會出現 💡 提示（見「操作指引、提示與參考解答」）。</p></div>
+    <div class="callout note"><p class="h">關於「自行測試」的提示訊息</p><p>積木版／Scratch 的自行測試、評分和台師大平台一樣：整份輸入依空白或換行切成一個個值，每次「詢問並等待」讀一個值；輸入讀完後再詢問會得到空白（不是錯誤）。所以同一行的「5 60」要用兩次「詢問並等待」來讀，不能讀一整行再自己拆開。</p></div>
+  </section>
+
+  <section id="cpp">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>⚙️ C++ 答題介面與程式模擬器</h2>
+    <p class="lead">在學習面板「📚 開始練習」點 <span class="chip">⚙️ C++</span> 進入。系統用瀏覽器內建的 C++ 編譯器（clang，C++17）編譯、執行你的程式，<b>不用安裝任何軟體</b>。</p>
+    <ol class="steps">
+      <li><b>等編譯器載入</b>：第一次開啟要下載約 19 MB，畫面顯示「⚙️ 載入 C++ 編譯器…」；之後瀏覽器會記住，開啟就快了。</li>
+      <li><b>選題組</b>：右側「📋 題組測驗」的「預設題庫」下拉選單挑題組，題目和 Python／積木版相同，只是改用 C++ 作答。</li>
+      <li><b>寫程式</b>：在左邊的程式區打程式。左側「🧩 程式片段」有常用語法範本，點一下就插入到游標位置。</li>
+      <li><b>試跑</b>：按工具列「▶ 執行」（或 <b>Ctrl+Enter</b>）。程式有 <code>cin</code>／<code>getline</code> 時會自動打開「自訂輸入」，<code>cin &gt;&gt;</code> 以空白或換行分隔讀值，<code>getline</code> 一次讀一整行。也可以到「自行測試」分頁新增多組輸入，「全部執行」一次跑完。</li>
+      <li><b>評分</b>：到「評分」分頁按「執行評分」。登入班級的話，成績和程式會自動傳給老師。</li>
+    </ol>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>工具列按鈕</th><th>做什麼</th></tr></thead>
+      <tbody>
+        <tr><td>▶ 執行／執行所有測試</td><td>編譯並執行程式；「執行所有測試」依序跑完這題的測資並自動評分。</td></tr>
+        <tr><td>開啟／儲存</td><td>載入或存成 <code>.cpp</code> 檔。</td></tr>
+        <tr><td>自訂輸入、清除程式碼、清除輸出</td><td>輸入要餵給程式的資料；清空程式區或輸出區。</td></tr>
+        <tr><td>我的面板、學習進度</td><td>回到學習面板，或看學習進度。</td></tr>
+        <tr><td>釘選題目、小白板、錄影</td><td>和其他介面相同（見「答題頁小工具」）。</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout warn"><p class="h">⚠ C++ 介面的限制</p>
+      <p>可以用 <code>#include &lt;bits/stdc++.h&gt;</code> 和 STL（vector、map、set、sort…）。<b>不支援</b>例外處理（<code>try</code>／<code>throw</code>）、多執行緒（<code>thread</code>）、讀寫檔案。</p>
+      <p>每次改完程式第一次執行要編譯約 1～3 秒；每筆測資超過 3 秒（「執行」按鈕 5 秒）會自動停止，通常是無窮迴圈。</p>
+      <p>編譯錯誤會附上中文提示（💡），原始英文訊息留在下方，方便對照學習。</p>
+      <p>評分時輸出要和預期完全一樣，只忽略每行最後的空白；中間多或少一個空白、換行都會判錯。</p>
+    </div>
+    <h3><span class="n">🧪</span>程式模擬器（自由練習，不計分）</h3>
+    <p>學習面板「📚 開始練習」下方有 <span class="chip">🐍 Python 模擬器</span> 和 <span class="chip">⚙️ C++ 模擬器</span>，不用選題目，可以自由寫程式、試錯：</p>
+    <ul>
+      <li><b>Python 模擬器</b>：可以「👣 逐步執行」，一行一行看程式怎麼跑、變數怎麼變。</li>
+      <li><b>C++ 模擬器</b>：編譯並執行，編譯錯誤會標出行號與中文提示。</li>
+      <li>兩個都有內建範例與程式片段；這裡寫的程式<b>不會評分、不會傳給老師</b>，也不會拿遊戲幣。</li>
+    </ul>
+  </section>
+
+  <section id="guide">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>操作指引、提示與參考解答</h2>
+
+    <h3><span class="n">A</span>操作指引（示範題）</h3>
+    <p>標記為「示範題」的題目，作答區會多一個 <span class="chip">🧭 指引</span> 分頁。它會讀這題的解答，產生一份逐步清單，並在左側工具箱用<b>聚光燈</b>標出你現在該點的位置：</p>
+    <ul>
+      <li><b>橘色框</b>＝先到這個分類（例如【變數】【運算】）。</li>
+      <li><b>紅色框</b>＝分類點開後，要拖的那顆按鈕／積木（例如「建立一個變數」、或某個特定變數）。</li>
+      <li>每放對一塊會<b>自動前進</b>到下一步，不必按任何按鈕；需要先建立的變數／清單，指引會提示你先建立。</li>
+    </ul>
+    <div class="callout note"><p class="h">按了會怎樣</p><p>面板上方顯示「步驟 X / N」與這一步要做什麼；「👉 現在放這個」就是當前目標。放好會自動跳下一步；也可用「上一步／下一步／重看」自己翻。</p></div>
+
+    <h3><span class="n">B</span>評分沒過時的提示</h3>
+    <p>四種介面在評分沒通過時都會給提示，幫你自己找出問題：</p>
+    <ul>
+      <li><b>Blockly／Scratch</b>：「參考解答」分頁會先顯示這題的提示卡或「💡 結構線索」（例如要用幾層迴圈、有沒有判斷）。</li>
+      <li><b>Python／C++</b>：評分結果下方出現「💡 想一想」，列出沒通過的是第幾筆和常見原因；再沒通過 1 次，會出現「🔑 進一步提示」，直接比對第一筆沒通過的「預期輸出」和「你的輸出」。</li>
+    </ul>
+
+    <h3><span class="n">C</span>參考解答（Blockly／Scratch）</h3>
+    <p>參考解答什麼時候能看，由<b>老師依班級設定</b>：</p>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>老師的設定</th><th>你會看到</th></tr></thead>
+      <tbody>
+        <tr><td>✅ 通過後才開放（預設）</td><td>這題「評分」拿到<b>滿分</b>後才能看，用來對照不同寫法。還沒通過時顯示「🔒 通過這題後才會開放參考解答」，可以先看提示。</td></tr>
+        <tr><td>🔓 評分未過 2 次解鎖</td><td>評分沒通過 2 次後就能看。</td></tr>
+        <tr><td>🔒 僅教師</td><td>看不到參考解答，示範題的「🧭 指引」也會關閉，提示照常顯示。卡住時用「自行測試」找問題，或舉手問老師。</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>老師改了設定，你的畫面約 15 秒內就會更新。開放後，切到「參考解答」分頁可逐步看老師的完整解法；通過後打開會顯示「🎉 你已經通過這題！」，可以一步一步和自己的寫法比較：</p>
+    <ul>
+      <li>預設「一次一步驟」（一個構造一步，迴圈連內部一起顯示）；可切「一次一積木」逐塊顯示。</li>
+      <li>按「下一步／上一步／顯示全部／重看」，右上顯示進度。這是唯讀預覽，不會動到你自己的作答。</li>
+      <li>老師講解時可用「🔍 放大講解」開新視窗看大圖。</li>
+    </ul>
+  </section>
+
+  <section id="map">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>學習進度（我的面板）</h2>
+    <p class="lead">學習地圖已經整合到<b>我的學習面板</b>的「🗺️ 學習進度」分頁。答題頁頁首按 <span class="chip">學習進度</span>，或在面板點「🗺️ 學習進度」分頁、「🗺️ 看學習進度」，都會到這裡。</p>
+    <ul>
+      <li><b>要先登入班級</b>才看得到；沒登入時分頁只會顯示提示。</li>
+      <li>分頁上方是「☁️ <b>班級完成進度</b>」：依 🐍 Python／⚙️ C++／🧩 積木列出每個主題已滿分幾題（例如「5 / 10 題滿分」），全部完成會顯示 ✅。這是雲端紀錄，<b>換電腦登入也看得到</b>。</li>
+      <li>下方是<b>學習地圖</b>：依階段排列的技巧主題。你在答題頁把某題<b>評分到滿分</b>就會記錄；某主題主要練習題通過達 <b>2/3</b> 就顯示「✓ 完成」，Python 和積木任一路線通過都算。</li>
+      <li>面板開著時，在答題頁通過題目後，回到地圖按「↻ 重新整理進度」才會更新。</li>
+      <li>獎牌和遊戲幣請看面板的「🏅 獎勵進度」分頁。</li>
+    </ul>
+  </section>
+
+  <section id="tools">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>答題頁小工具：釘選題目、小白板、錄影</h2>
+    <p>Blockly、Scratch、Python、C++ 四種介面的頁首都有 <span class="chip">釘選題目</span> <span class="chip">小白板</span> <span class="chip">錄影</span> 三個按鈕。</p>
+
+    <h3><span class="n">A</span>📌 釘選題目</h3>
+    <ul>
+      <li>按「釘選題目」，題目會變成一個<b>浮動視窗</b>，看參考解答、指引或寫程式時都能同時對照題目。</li>
+      <li>拖曳標題列可以移動，拖右下角可以調整大小；<b>A-／A+</b> 調整字的大小，<b>▁</b> 收合，<b>✕</b> 關閉（或再按一次「釘選題目」）。</li>
+      <li>換題目時，視窗內容會自動跟著換；位置、大小和字級會記住。</li>
+    </ul>
+
+    <h3><span class="n">B</span>🖊 小白板：基本使用</h3>
+    <p>忘了帶紙筆、想算一下變數怎麼變化，或老師講解時，都可以按「小白板」。拖曳標題列可以移動，<b>⤢</b> 放到最大，<b>▁</b> 收合，<b>✕</b> 關閉。</p>
+    <div class="tblwrap">
+    <table>
+      <thead><tr><th>按鈕</th><th>用途</th></tr></thead>
+      <tbody>
+        <tr><td>黑／紅／藍／綠筆、✎細中粗</td><td>選筆的顏色；按「✎」切換粗細。</td></tr>
+        <tr><td>🖍 螢光筆</td><td>畫重點。</td></tr>
+        <tr><td>T 文字</td><td>在畫布上點一下輸入文字，按 Enter 確定。</td></tr>
+        <tr><td>／ 直線、↗ 箭頭、▭ 方框</td><td>按住拖曳畫出圖形。</td></tr>
+        <tr><td>⬚ 選取移動</td><td>框選一塊，再拖到新的位置（貼上的圖片也可以這樣移）。</td></tr>
+        <tr><td>🧽 橡皮擦、↶ 上一步</td><td>擦掉，或復原上一個動作。</td></tr>
+        <tr><td>▦ 變數追蹤表</td><td>插入「步驟／變數／值」表格，追蹤迴圈每一輪變數怎麼變化。</td></tr>
+        <tr><td>▩ 格線、🗑 全部清除</td><td>開關格線；清空整張白板。</td></tr>
+        <tr><td>⬇ 下載、📋 複製</td><td>把白板存成 PNG 圖片，或複製到剪貼簿貼給別人。</td></tr>
+        <tr><td>📎 貼上</td><td>貼上剪貼簿的圖片（也可以直接按 Ctrl+V）。</td></tr>
+        <tr><td>🔀 流程圖</td><td>自動產生程式流程圖（見下一段）。</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="callout note"><p class="h">把積木貼到白板上講解</p><p>Blockly／Scratch 頁首按「截圖複製」，工作區的積木會複製成圖片；到小白板按 Ctrl+V 貼上，再用筆圈出、標註。</p></div>
+    <div class="callout warn"><p class="h">關閉小白板，內容就會清除</p><p>要留下來的話，關閉前先按 ⬇ 下載成圖片，或按 📋 複製。</p></div>
+
+    <h3><span class="n">C</span>🔀 小白板：產生流程圖</h3>
+    <p>在 <b>Blockly 或 Scratch</b> 可以把積木程式自動畫成流程圖，幫你看懂程式的執行順序。</p>
+    <ol class="steps">
+      <li>打開小白板，按工具列的 <b>🔀</b>。</li>
+      <li>選流程圖來源：<b>我的程式</b>＝目前工作區的積木；<b>參考解答</b>＝這一題的解答（要用「題庫目錄」載入題組，而且這題有解答檔）。</li>
+      <li>白板會自動放大並畫出流程圖：從「開始」到「結束」，判斷是菱形（「是」往左、「否」往右），迴圈會有繞回去的箭頭，輸入和輸出是平行四邊形。</li>
+      <li>畫好後可以用筆在上面補充說明，或下載、複製。按 ↶ 可以回到產生流程圖之前的白板。</li>
+    </ol>
+    <div class="callout note"><p class="h">小技巧</p><p>先畫「我的程式」，下載或複製起來，再畫「參考解答」（老師把參考解答設為「僅教師」時無法使用），對照兩張圖，就能找出邏輯哪裡不一樣。Python、C++ 介面目前還不支援流程圖；工作區沒有積木時也會提示你先拼程式。</p></div>
+
+    <h3><span class="n">D</span>🎥 錄影</h3>
+    <p>按「錄影」會在新分頁開啟「Web 錄影神器」，可以錄下操作畫面，例如把遇到的問題錄給老師看，或錄一段自己的解題說明。</p>
+    <ol class="steps">
+      <li>需要的話勾選「🎙️ 錄製麥克風」，一邊錄一邊講解；格式建議選 <b>MP4</b>。</li>
+      <li>按「● 開始錄影」，在瀏覽器跳出的視窗選要錄的畫面、視窗或分頁。</li>
+      <li>錄完按「■ 停止錄影」，在「📂 檔案列表」下載影片。</li>
+    </ol>
+    <ul>
+      <li><b>字幕</b>：「📝 即時字幕」只在 Chrome／Edge 可用，語音會送到 Google 伺服器辨識；不想上傳，可以錄完用「🤖 AI 影片轉文字」在自己的電腦上辨識（第一次使用要下載約 40MB 的模型）。字幕可以用「✏️ 字幕校正器」修改。</li>
+      <li><b>剪掉頭尾</b>：「✂️ 影片剪輯」輸入開始、結束的秒數，按「確認剪裁」。</li>
+    </ul>
+  </section>
+
+  <section id="report">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>★ 如何登入班級（交成績）</h2>
+    <p class="lead">老師給你<b>班級代碼</b>後，登入班級一次，之後每次按「評分」，成績、作答的積木或程式就會<b>自動傳給老師</b>，不用再手動回報。</p>
+    <ol class="steps">
+      <li>在首頁的 <span class="chip">🏫 登入班級</span>，或答題頁左下角的 <span class="chip">🏫 加入班級</span>，輸入<b>班級代碼</b>（6 個英數字）、<b>座號</b>和 <b>4 位數密碼</b>。</li>
+      <li>📱 老師如果投影或發了<b>班級 QR code／連結</b>：用平板或手機相機掃描（或點連結），班級代碼會<b>自動填好</b>，只要輸入座號和密碼。如果畫面說「這台電腦目前登入的是別的班級」，先按「登出」再掃一次。</li>
+      <li><b>第一次登入時輸入的密碼就是你的密碼</b>，請記好；之後換電腦登入要用同一組。</li>
+      <li>在學校電腦請保持勾選「<b>這是學校共用電腦</b>」：關閉瀏覽器就會自動登出，下一位同學不會用到你的帳號。</li>
+      <li>登入後，左下角會顯示「🙋 班級　座號　☁️ 已同步」。照平常一樣作答、按「評分」即可。</li>
+      <li>用完請按左下角的 <span class="chip">登出</span>。你的遊戲幣、獎牌、寵物和學習地圖都會存到雲端，換任何一台電腦登入都能接著做。</li>
+    </ol>
+    <div class="callout warn"><p class="h">⚠ 常見狀況</p>
+      <p><b>「X 號已經有人加入了，密碼不正確」</b>：密碼打錯，或有人先用了你的座號。請找老師在教師管理頁「重設密碼」，再重新登入。</p>
+      <p><b>「老師已關閉加入」</b>：老師在全班加入後關閉了加入功能，請找老師協助。</p>
+      <p><b>左下角顯示「☁️ N 筆待上傳」</b>：網路暫時不通，紀錄先存在電腦裡，連上網路後會自動補傳，不用重做。</p>
+    </div>
+    <div class="callout note"><p class="h">老師看得到什麼？</p><p>每一題的分數、作答次數、是否通過，以及你最後一次的積木或程式（通過的題目保留通過時的版本）。匯入或貼上別人的程式，或在程式裡<b>直接寫出測資的答案</b>（例如 <code>print(答案)</code> 或 <code>cout &lt;&lt; 答案</code>，而不是用輸入算出來），都會被標示出來，也不會拿到遊戲幣。伺服器只記座號，不會記你的姓名。</p></div>
+    <div class="callout note"><p class="h">練習前要先登入班級</p><p>內建題庫需要登入班級才能使用。沒有登入就打開答題頁，會自動回到首頁，請先登入班級。</p></div>
+  </section>
+
+  <section id="exam">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>📝 班級測驗與作業</h2>
+    <p class="lead">老師發佈測驗後，登入班級就會看到，<b>不用輸入題組網址</b>。</p>
+    <ol class="steps">
+      <li>登入班級後，在首頁或遊戲大廳的「🏫 我的班級」找到 <span class="chip">📝 本班測驗</span>。</li>
+      <li>按「▶ 開始」（老師允許的話可以選 Blockly、Scratch、Python 或 C++），<b>按下就開始計時</b>。</li>
+      <li>每題寫好就按「<b>評分</b>」，成績會傳給老師。可以多次評分，取最高分。<b>沒有按評分的題目沒有成績。</b></li>
+      <li>畫面底部顯示剩餘時間。寫完按「<b>✅ 交卷</b>」；<b>時間到會自動交卷</b>。</li>
+      <li>交卷後會回到首頁，測驗清單會顯示「✅ 已交卷」。老師<b>公布成績</b>後，會出現「📊 看成績」，可以看到每題分數和每筆測資的 ✓／✗。</li>
+    </ol>
+    <div class="callout warn"><p class="h">⚠ 測驗時要注意</p>
+      <p>測驗由伺服器評分，<b>電腦要連上網路</b>。出現「評分失敗」時請確認網路後再按一次評分，分數不會因此被記成 0。</p>
+      <p>測驗中看不到參考解答和指引、不能換題組，也不會拿到遊戲幣，遊戲大廳暫停使用。</p>
+      <p>不小心重新整理或關掉分頁沒關係，回首頁按「⏩ 繼續」就能接著作答，<b>計時不會重來</b>。</p>
+      <p>已經交卷或時間到了還想重考，請找老師。</p>
+      <p><b>作答中請不要切換到其他分頁或視窗</b>，老師會看到「離開畫面」的次數。每個人的題目順序可能不一樣，有時每人抽到的題目也不同。</p>
+      <p>老師延長你的時間時，畫面會提示「老師延長了你的作答時間」，剩餘時間會自動更新。</p>
+    </div>
+    <h3>📘 作業</h3>
+    <ul>
+      <li>「🏫 我的班級」的「📘 作業」會顯示完成幾題、截止時間和剩幾天，按「▶ 開始」或「⏩ 繼續」就進入作答。</li>
+      <li>作業和平常練習一樣：不限時、會拿遊戲幣；老師用預設題庫出的作業，參考解答依老師的開放設定。畫面底部會顯示「📘 作業：完成 N / M」。</li>
+      <li>每題按「評分」通過就算完成；截止後還是可以做，但老師會看到「遲交」。</li>
+    </ul>
+  </section>
+
+  <section id="games">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>🏆 演算法遊戲</h2>
+    <p class="lead">用 Scratch 積木控制角色完成任務：彈力兔、掃地機器人、敬老專車、電梯調度、資源回收車、爬樓梯挑戰（國中以上有「爬樓梯 進階」）、尋寶怪盜、坦克自動控制。另有不寫程式的「🧮 動態規劃練習」：填累積最高分表、寫出倒推路線與移動清單，按「📤 提交作答」交給老師（注意題目的走法，不一定是左下到右上）。</p>
+    <ol class="steps">
+      <li>首頁按「<b>🏆 演算法遊戲</b>」，選一個遊戲。已經登入班級的話會<b>自動帶入</b>（右上角顯示班級與座號），不用再登入；沒有登入也可以玩，但成績不會傳給老師。</li>
+      <li>在「關卡」選單選關：<span class="chip">🌱 練習關</span> 循序學習，<span class="chip">🏆 挑戰關</span> 是正式題目，<span class="chip">📝 班級關卡</span> 是老師出的題目。</li>
+      <li>先看右側「📖 題目說明」：任務、可以用的積木、怎麼計分。</li>
+      <li>拖曳積木寫程式，按「▶ 執行」看結果；「⏯ 單步」一次走一步，方便找錯；「🔄 重置」回到起點。結果顯示在「📊 評分」分頁，「📜 紀錄」可以看這台電腦最近 30 次的成績。</li>
+      <li>一般闖關執行完，成績會<b>自動上傳</b>（坦克只收積木自動控制結果；隊伍對戰須另按「提交我的程式」），每關取最高分（訊息會顯示「☁️ 成績已上傳」）。程式可以用「💾 存檔」存到電腦，下次用「📂 讀檔」載入。</li>
+    </ol>
+    <div class="callout note"><p class="h">「每個時間單位執行一次程式」</p><p>掃地機器人、電梯調度、資源回收車、爬樓梯挑戰、尋寶怪盜是這種寫法：<b>每過一個時間單位，你的整段程式就從頭執行一次</b>，只要決定「這一刻要做什麼」（例如往哪裡走、停哪一樓）。想記住上一次的事，就用變數。彈力兔和敬老專車的畫面略有不同，請看各遊戲的題目說明。</p></div>
+    <h3 id="games-tank">🛡️ 坦克闖關：先走完，再轉向</h3>
+    <ol class="steps">
+      <li>從演算法遊戲首頁開啟「坦克自動控制實驗室」。第 1～8 關練單車，第 9～10 關練限彈與兩波敵人，第 11～13 關學合作分工，第 14～16 關挑戰雙車合作。</li>
+      <li>先用「手動體驗」熟悉戰場：WASD／方向鍵駕駛，空白鍵射擊，也可以按住畫面控制鈕。<b>手動成績只記錄本機，不會交給老師。</b></li>
+      <li>切換「Scratch 積木」，從「專用」分類拖出起點與動作。例如「<b>控制戰車 1 → 前進一格 → 右轉 15 度 → 射擊</b>」，會先走完一格，再轉向、射擊，不必為了順序額外加階段變數。</li>
+      <li>感測器在執行到時讀取最新戰況；整串完成後，會再從起點重新判斷，變數保留，不必外包無限迴圈。射擊會等裝填，但不等砲彈命中。停止或重置會取消剩餘指令，重新執行從頭開始。</li>
+      <li>雙車合作關卡各用「控制戰車 1」「控制戰車 2」接程式，兩車各自執行，變數互不干擾；兩車都存活並清完敵人才通關。也能手動開一車、另一車跑你寫的程式，但這仍屬本機練習。</li>
+      <li>登入班級後，<b>積木自動控制</b>的闖關結果才會上傳。看「評分」與「紀錄」比較命中率、生命及時間；可按「0.1 秒」單步觀察。老師的作業、單題測驗或多題考卷，依各自的交件規則完成。</li>
+    </ol>
+
+    <h3 id="games-tank-arena">⚔ 隊伍對戰：每人控制一車</h3>
+    <ol class="steps">
+      <li>登入老師指定的班級，在 tank.html 寫好程式後，按上方「<b>⚔ 提交對戰</b>」。若有兩車，選要提交哪一車，系統自動轉為對戰用單車起點；原工作區會保留。視窗中選擇分配給你的場次。可以是 1 對 1、2 對 2 或 3 對 3；先確認自己是哪一隊、哪個座號。</li>
+      <li>可在視窗左側檢查／修改程式，但修改不會回寫原 tank.html 工作區，請另行存檔。<b>每人只保留一個「控制戰車 1」起點</b>，系統會分配隊伍車號；即使你是隊內 2／3 號，也不要改成「控制戰車 2」。雷達的目標代表敵方戰車。</li>
+      <li>按「試跑對戰」，目前程式會和範例隊友／對手對戰。這是練習，<b>不算正式提交，也不代表正式比賽結果</b>。</li>
+      <li>準備好後按「<b>提交我的程式</b>」，確認顯示提交成功。老師鎖定前可以修改後再提交，以鎖定時的版本為準；不需要大家同時在線。</li>
+      <li>老師開賽後，系統會交換出生側各打一局。完成後重新整理場次，即可看正式結果及兩局動畫重播。鎖定或截止後仍可修改草稿、試跑，但不能改交。</li>
+    </ol>
+    <div class="callout note"><p class="h">對戰與雙車合作闖關不同</p><p>合作闖關可以在同一份積木中控制兩車；隊伍對戰則是<b>每位學生各交一車</b>。每車 100 生命、每發傷害 20，無復活；隊友會擋車與砲彈，但不扣友軍生命。時間到依存活車數、全隊生命比較，同分可平手。每局勝方 3 分，平手各 1 分，最後比較兩局積分。</p></div>
+    <p>團隊可約定訊號，例如 1＝集合、2＝集火、3＝求援；用「傳送隊伍訊號」送出整數，隊友用「隊伍雷達」讀最近隊友的訊號。訊號不會自動幫你移動，仍要自己寫判斷和動作。</p>
+    <p>「存檔」可下載自己的對戰程式 JSON，下次用「讀檔」載入；正式場地由老師決定，讀入的闖關地圖不會改變比賽場地。對戰結果在本頁查看，不會加進闖關分數或遊戲幣。程式若顯示超出執行限制，請檢查迴圈或函式，修正後在鎖定前重交。</p>
+    <p><a href="team/tank.html" target="_blank" rel="noopener">🛡️ 開啟坦克闖關</a>　<a href="team/tank-arena.html" target="_blank" rel="noopener">⚔ 開啟隊伍對戰</a></p>
+
+    <h3>📝 班級關卡</h3>
+    <ul>
+      <li><b>作業</b>：開放期間可以重複挑戰，取最高分；題目說明會顯示截止時間。</li>
+      <li><b>限時測驗</b>：按「⏱ 開始測驗」才會看到題目並開始計時。時間內可以多次執行，按上方「📤 交卷」送出<b>最近一次執行</b>的結果，交卷後不能再修改；<b>時間到會用最近一次的結果自動交卷</b>。還沒執行過就不能交卷。</li>
+      <li>老師關閉班級關卡後就不能再上傳成績；交卷後想重考，請找老師。</li>
+    </ul>
+    <h3>📋 班級考卷（多題）</h3>
+    <ul>
+      <li>老師出的多題考卷在「🏆 演算法遊戲」的第一張卡片「📋 班級考卷」，或遊戲右上角的「📋 考卷」。題目可能來自不同遊戲。</li>
+      <li><b>限時測驗</b>：按「⏱ 開始測驗」後才看到題目，<b>所有題目共用一個計時</b>。點「作答 ▶」會打開那個遊戲並自動選好題目；左下角會顯示剩餘時間，寫完按「⬅ 回到考卷」做下一題。</li>
+      <li>每一題<b>每次執行都會上傳，保留最高分</b>。全部做完在考卷頁按「📤 交卷」；<b>時間到會自動交卷</b>，之後就不再上傳成績。</li>
+      <li><b>作業</b>：沒有計時，開放期間（截止前）每題都可以重複挑戰。</li>
+    </ul>
+  </section>
+
+  <section id="ask">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>🙋 有問題怎麼問老師</h2>
+    <ol class="steps">
+      <li>答題頁左下角按 <span class="chip">🙋 回報問題</span>（測驗中按底部的 <span class="chip">🙋 舉手</span>）。</li>
+      <li>選類型：🤔 看不懂題目／🧪 測資好像有錯／⚠️ 系統出錯／💬 其他，寫下你的問題（300 字以內）。</li>
+      <li>建議勾選「附上我目前的程式和最近一次評分結果」，老師比較快看懂你的問題，然後按「送出」。</li>
+      <li>老師回覆後，答題頁會跳出通知；在「🙋 回報問題」視窗或「🏫 我的班級」也看得到回覆。</li>
+    </ol>
+    <div class="callout note"><p class="h">小提醒</p><p>每 10 分鐘最多回報 3 次，請把問題一次寫清楚。沒有登入班級時，只能回報「測資好像有錯」，會送給系統管理員修正題目，不會回覆你。</p></div>
+  </section>
+
+  <section id="faq">
+    <div class="band"><span class="tag">學生</span></div>
+    <h2>常見問題排解</h2>
+
+    <details class="faq"><summary>評分後跳出的訊息一下就不見了，想再看怎麼辦？</summary><div class="a">訊息出現在畫面上方，<b>滑鼠移到訊息上就會停住</b>，按「▾ 展開」看完整內容，按「✕」可以馬上關掉。關掉或消失後，點右下角的 <b>🔔</b>（有新訊息會顯示紅色數字），可以看到最近 20 則訊息（遊戲幣、獎牌進度、老師回覆…）。</div></details>
+    <details class="faq"><summary>題目看不懂、測資好像有錯、系統出問題怎麼辦？</summary><div class="a">答題頁左下角按「🙋 回報問題」，選類型、寫下問題後送出（可以附上你的程式和評分結果）。有登入班級會送給你的老師，老師回覆後，答題頁會跳出通知，「🏫 我的班級」也看得到；沒有登入班級時只能回報「測資好像有錯」，會送給系統管理員。<b>測驗中</b>請按底部的「🙋 舉手」，老師會在成績表上看到並回覆你。每 10 分鐘最多回報 3 次。</div></details>
+
+    <details class="faq"><summary>成績好像沒傳到老師那邊</summary><div class="a">看左下角：顯示「☁️ 已同步」就表示已傳出；顯示「待上傳」或「暫時無法連線」請確認網路，連線後會自動補傳。顯示「⚠️ 請重新登入」表示座位被老師重設，請重新登入。</div></details>
+
+    <details class="faq"><summary>參考解答顯示 🔒，看不到</summary><div class="a">老師設定了參考解答的開放方式。顯示「通過這題後才會開放」：先把這題評分到滿分；顯示「只限老師查看」：這個班級暫時不開放，請看提示、用「自行測試」找問題，或按「🙋 回報問題」問老師。Python 和 C++ 介面本來就沒有參考解答分頁。</div></details>
+    <details class="faq"><summary>C++ 介面一直顯示「載入 C++ 編譯器…」或「編譯器尚未就緒」</summary><div class="a">第一次要下載約 19 MB，網路慢時要等一下；載入失敗可以按工具列的「🔄 載入編譯器」再試一次。下載過一次後，同一台電腦再開就很快。</div></details>
+    <details class="faq"><summary>C++ 程式在自己電腦能跑，這裡卻編譯失敗或被停止</summary><div class="a">這裡不支援 <code>try</code>／<code>throw</code>、<code>thread</code> 和讀寫檔案，請改寫成不用這些功能。執行超過 3 秒會被停止，請檢查有沒有無窮迴圈，或 <code>cin</code> 讀的資料比輸入多。</div></details>
+    <details class="faq"><summary>參考解答／操作指引顯示「不支援」或「尚無」</summary><div class="a">這兩項要用「題庫目錄」載入題組才有作用，用本機挑 <code>.txt</code> 檔不支援。某題老師沒放解答時會顯示「尚無參考解答」，不影響其他功能。</div></details>
+
+    <details class="faq"><summary>進度或參考解答載不到</summary><div class="a">請用「伺服器方式」開啟整個練習版（例如 VS Code Live Server）。純雙擊 <code>file://</code> 開啟不保證同源共享，進度與對照檔可能載不到。</div></details>
+    <details class="faq"><summary>演算法遊戲的成績沒有傳給老師</summary><div class="a">確認右上角有顯示你的班級和座號。訊息顯示「⚠️ 成績上傳」錯誤時，請確認網路，或告訴老師。</div></details>
+      <details class="faq"><summary>坦克隊伍對戰為什麼沒有加入闖關分數？</summary><div class="a">對戰採獨立場次與兩局積分，請到「坦克隊伍對戰」看提交狀態、正式結果及重播；不列入闖關最高分或遊戲幣。坦克手動模式也不會上傳闖關成績。</div></details>
+    <details class="faq"><summary>對戰分配到 2／3 號車，要改用「控制戰車 2」嗎？</summary><div class="a">不用。每位學生只提交一個「控制戰車 1」起點，由系統分配隊伍車號。「控制戰車 2」用於單人編寫雙車合作闖關。</div></details>
+    <details class="faq"><summary>試跑贏了，正式對戰卻輸了？</summary><div class="a">試跑使用範例隊友與對手；正式評測使用老師鎖定時各位學生已提交的程式，並交換出生側打兩局。修改草稿後要再提交，鎖定或截止後不能改交。</div></details>
+</section>
+
+  <footer>
+    <p>程式設計評測系統 · 單機練習版學生操作講義。老師的班級管理請用首頁「🏫 教師管理」；出題請用題庫編輯器。內容如與實際操作有出入，以實際畫面為準。</p>
+  </footer>
+
+</div>
+<script>
+  document.addEventListener('contextmenu', function(event) {
+    // 如果右鍵點擊的區域不在 Blockly 工作區內，則攔截右鍵
+    if (!event.target.closest('.blocklySvg') && !event.target.closest('.blocklyWidgetDiv')) {
+      event.preventDefault();
+    }
+  });
+</script>
+</body>
+</html>
